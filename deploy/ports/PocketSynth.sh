@@ -67,6 +67,22 @@ PATH="$godot_dir:$PATH"
 export FRT_NO_EXIT_SHORTCUTS=1
 $ESUDO chmod 666 /dev/uinput 2>/dev/null
 
+# --- audio: pin output to the INTERNAL sound card -----------------------------
+# The microKEY2 enumerates as a USB-Audio class device (USB-MIDI is a subclass),
+# so ArkOS's USB-DAC auto-switch routes sound to the keyboard (which has no
+# speakers) and the volume UI reads 0%. Find the first non-USB card, point
+# SDL straight at it (bypassing the ALSA 'default' route), and restore its
+# mixer levels. Control names vary per kernel, so try the common ones.
+CARD_ID=$(grep -v -i 'usb' /proc/asound/cards | awk -F'[][]' 'NF>1{gsub(/ /,"",$2); print $2; exit}')
+CARD_ID=${CARD_ID:-0}
+export SDL_AUDIODRIVER=alsa
+export AUDIODEV="plughw:CARD=${CARD_ID}"
+$ESUDO amixer -c "$CARD_ID" sset 'Playback Path' SPK_HP 2>/dev/null \
+  || $ESUDO amixer -c "$CARD_ID" sset 'Playback Path' SPK 2>/dev/null
+for ctl in 'Master' 'PCM' 'Playback' 'Speaker' 'Headphone'; do
+  $ESUDO amixer -c "$CARD_ID" sset "$ctl" 90% unmute 2>/dev/null
+done
+
 # MIDI bridge: rawmidi -> UDP 127.0.0.1:9000. Run as root so the root:audio
 # 0660 device node is readable and hot-plugged nodes get chmod'd.
 $ESUDO chmod 666 /dev/snd/midiC*D* 2>/dev/null
