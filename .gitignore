@@ -1,0 +1,8 @@
+# Godot 3.x import cache (regenerated on editor open)
+.import/
+
+# macOS
+.DS_Store
+
+# device-side log (never survives anyway, but just in case)
+deploy/ports/pocketsynth/log.txt

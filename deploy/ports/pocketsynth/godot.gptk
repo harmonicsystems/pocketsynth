@@ -1,0 +1,10 @@
+# gptokeyb mapping: physical pad -> keyboard keys the FRT game reads.
+# d-pad = arrows (instrument/volume), A = Z (test note), B = X (quiet/panic),
+# Start = Esc (quit).
+up = up
+down = down
+left = left
+right = right
+a = z
+b = x
+start = esc
