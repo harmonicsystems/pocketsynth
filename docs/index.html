@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PocketSynth: a pocket sampler synthesizer built from an R36S retro handheld and a Korg microKEY2, running Godot 3.5 with a bash rawmidi-to-UDP MIDI bridge.">
+<title>PocketSynth — Field Manual</title>
+<style>
+  :root {
+    --cream: #F2EDDE;
+    --cream-deep: #E8E0CC;
+    --ink: #4A3F35;
+    --ink-soft: #7A6C5D;
+    --terra: #B06A4C;
+    --terra-deep: #8F5138;
+    --pink: #F2C4C4;
+    --pink-deep: #D9A3A3;
+    --diag-blue: #3D3D8F;
+    --diag-text: #C9D4F5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; text-wrap: balance; line-height: 1.2; }
+  h1 { font-size: 2.6rem; margin: 0 0 0.4rem; font-weight: 400; }
+  h2 { font-size: 1.7rem; margin: 3.2rem 0 0.9rem; font-weight: 400; border-bottom: 2px solid var(--cream-deep); padding-bottom: 0.45rem; }
+  h3 { font-size: 1.15rem; margin: 1.8rem 0 0.5rem; color: var(--terra-deep); font-weight: 600; }
+  p { margin: 0.8rem 0; }
+  a { color: var(--terra-deep); }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; }
+  code { background: var(--cream-deep); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre { background: var(--cream-deep); border-radius: 8px; padding: 0.9rem 1.1rem; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; color: var(--terra); font-weight: 600; }
+  .lede { font-size: 1.15rem; color: var(--ink-soft); max-width: 58ch; }
+
+  /* ---------- device mockup hero ---------- */
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 2.2rem; margin: 2.4rem 0 1rem; }
+  .device {
+    flex: 0 0 auto;
+    background: var(--pink);
+    border: 2px solid var(--pink-deep);
+    border-radius: 22px;
+    padding: 16px 16px 12px;
+    width: 264px;
+    box-shadow: 0 8px 24px rgba(74, 63, 53, 0.18);
+  }
+  .screen {
+    background: #FAF6E9;
+    border: 3px solid #3A332C;
+    border-radius: 8px;
+    height: 168px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .screen .title-row { font-size: 0.55rem; color: var(--ink-soft); }
+  .screen .note { font-family: Georgia, serif; font-size: 2.6rem; color: var(--terra-deep); margin: auto 0 0.2rem; text-align: center; }
+  .screen .strip { position: relative; height: 26px; border-top: 1px solid var(--cream-deep); }
+  .screen .dot { position: absolute; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--terra); }
+  .screen .hud { display: flex; justify-content: space-between; font-size: 0.5rem; color: var(--ink-soft); margin-top: 2px; }
+  .buttons { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 0 6px; }
+  .dpad { width: 44px; height: 44px; position: relative; }
+  .dpad::before, .dpad::after { content: ""; position: absolute; background: #FDFDFB; border: 1px solid var(--pink-deep); border-radius: 4px; }
+  .dpad::before { left: 15px; top: 0; width: 14px; height: 44px; }
+  .dpad::after  { top: 15px; left: 0; width: 44px; height: 14px; }
+  .abxy { width: 52px; height: 52px; position: relative; }
+  .abxy span { position: absolute; width: 17px; height: 17px; border-radius: 50%; background: #FDFDFB; border: 1px solid var(--pink-deep); font-size: 0.5rem; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); }
+  .abxy .bx { top: 0; left: 18px; } .abxy .by { left: 0; top: 18px; }
+  .abxy .ba { right: 0; top: 18px; } .abxy .bb { bottom: 0; left: 18px; }
+  .hero-copy { flex: 1 1 260px; min-width: 240px; }
+
+  /* ---------- signal chain ---------- */
+  .chain { list-style: none; margin: 1.2rem 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+  .chain li { display: flex; gap: 0.9rem; align-items: baseline; padding: 0.5rem 0; }
+  .chain li + li { border-top: 1px dashed var(--cream-deep); }
+  .chain .stage { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; color: var(--terra-deep); flex: 0 0 13.5rem; }
+  .chain .what { color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* ---------- timeline ---------- */
+  .timeline { list-style: none; margin: 1.2rem 0; padding: 0 0 0 1.1rem; border-left: 3px solid var(--cream-deep); }
+  .timeline li { margin: 0 0 1.1rem; padding-left: 1rem; position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -1.65rem; top: 0.42em; width: 11px; height: 11px; border-radius: 50%; background: var(--terra); }
+  .timeline b { color: var(--terra-deep); }
+
+  /* ---------- tables ---------- */
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+  th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 600; padding: 0.4rem 0.9rem 0.4rem 0; border-bottom: 2px solid var(--cream-deep); }
+  td { padding: 0.55rem 0.9rem 0.55rem 0; border-bottom: 1px solid var(--cream-deep); vertical-align: top; }
+  td:first-child { white-space: nowrap; font-weight: 600; color: var(--terra-deep); }
+
+  /* ---------- diagnostic screen callout ---------- */
+  .diag {
+    background: var(--diag-blue); color: var(--diag-text);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8rem; line-height: 1.55;
+    border-radius: 10px; padding: 1rem 1.2rem; overflow-x: auto;
+    border: 3px solid #2C2C6E;
+  }
+  .diag .hit { color: #FFFFFF; font-weight: 700; }
+
+  .note-box { background: var(--cream-deep); border-left: 4px solid var(--terra); border-radius: 0 8px 8px 0; padding: 0.75rem 1.1rem; margin: 1.2rem 0; }
+  .note-box p { margin: 0.3rem 0; }
+  .footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 2px solid var(--cream-deep); color: var(--ink-soft); font-size: 0.88rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .screen .dot { transition: opacity 0.4s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Field manual · Harmonic Systems</div>
+    <h1>PocketSynth</h1>
+    <div class="hero">
+      <div class="device" aria-label="Illustration of the pink R36S handheld running PocketSynth">
+        <div class="screen">
+          <div class="title-row">Pocket Synth&nbsp;&nbsp;·&nbsp;&nbsp;keyboard connected</div>
+          <div class="note">C4</div>
+          <div class="strip">
+            <span class="dot" style="left:38%; width:18px; height:18px;"></span>
+            <span class="dot" style="left:47%; width:14px; height:14px; opacity:0.55;"></span>
+            <span class="dot" style="left:56%; width:20px; height:20px; opacity:0.8;"></span>
+          </div>
+          <div class="hud"><span>&lt; keys &gt;</span><span>volume ########--</span></div>
+        </div>
+        <div class="buttons">
+          <div class="dpad" aria-hidden="true"></div>
+          <div class="abxy" aria-hidden="true">
+            <span class="bx">X</span><span class="by">Y</span><span class="ba">A</span><span class="bb">B</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <p class="lede">A velocity-sensitive sampler synthesizer that lives in a pocket: a Korg&nbsp;microKEY2 plugged into a $30 R36S game handheld, playing through a Godot&nbsp;3.5 app.</p>
+        <p class="lede">Built in one day as a music-reinforcement tool for school speech-therapy sessions — no laptop required.</p>
+      </div>
+    </div>
+  </header>
+
+  <h2>What it is</h2>
+  <p>PocketSynth turns the pink R36S (a Rockchip RK3326 retro-gaming handheld running ArkOS) into a small instrument. Plug a class-compliant USB&nbsp;MIDI keyboard into the OTG port and play: three instruments, ten-voice polyphony, velocity-sensitive volume, and a calm, low-stimulation display — a big note name and soft circles that drift and fade as you play.</p>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Instrument</th><th>Character</th><th>Sound design</th></tr>
+    <tr><td>keys</td><td>soft, piano-like</td><td>decaying harmonic stack, slight inharmonicity</td></tr>
+    <tr><td>marimba</td><td>woody, percussive</td><td>bar partials (1 · 3.9 · 9.2×) with a soft mallet click</td></tr>
+    <tr><td>pad</td><td>warm, slow</td><td>two detuned layers, 80&nbsp;ms attack, long release</td></tr>
+  </table>
+  </div>
+  <p>Each instrument ships 14 samples — one WAV every six semitones from MIDI&nbsp;24 to&nbsp;102, generated by <code>tools/make_samples.py</code> (numpy additive synthesis). The engine picks the nearest sample and pitch-shifts at most ±3 semitones, so stretching stays inaudible.</p>
+
+  <h2>Controls</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Button</th><th>Action</th></tr>
+    <tr><td>D-pad ◀ ▶</td><td>Switch instrument (keys / marimba / pad)</td></tr>
+    <tr><td>D-pad ▲ ▼</td><td>Volume up / down</td></tr>
+    <tr><td>A</td><td>Test note — confirms sound without a keyboard attached</td></tr>
+    <tr><td>B</td><td>Quiet — instantly silences every voice</td></tr>
+    <tr><td>Start</td><td>Exit to the Ports menu</td></tr>
+  </table>
+  </div>
+
+  <h2>The school routine</h2>
+  <ol>
+    <li><b>Connect the keyboard first, then power on.</b> Hot-plugging USB while the console runs on battery browns out the power rail and the device shuts off instantly.</li>
+    <li>If you must replug mid-session, <b>put the charger in the DC port first</b> (the top USB-C). With wall power attached, hot-plugging is safe. The bottom port marked OTG is the data port.</li>
+    <li>Launch <b>PocketSynth</b> from the Ports menu. The corner status reads <span class="mono">waiting for keyboard</span> → <span class="mono">keyboard connected</span> within a couple of seconds.</li>
+    <li>Press <b>A</b> once for the test note — your two-second sound check.</li>
+  </ol>
+  <div class="note-box">
+    <p><b>The system volume display lies.</b> While the Korg is plugged in, ArkOS's volume UI may show 0%. Ignore it — that gauge is reading the keyboard's phantom sound card (see <a href="#hijack">the audio hijack</a>). Your real volume is D-pad ▲ ▼ inside the app.</p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>The obvious path — Godot's built-in MIDI API — is a dead end on this hardware, so notes take a scenic route:</p>
+  <ul class="chain">
+    <li><span class="stage">Korg microKEY2</span><span class="what">class-compliant USB MIDI, bus-powered (&lt;100 mA)</span></li>
+    <li><span class="stage">USB-C OTG port</span><span class="what">host mode is on by default in ArkOS's device tree</span></li>
+    <li><span class="stage">kernel: snd-usb-audio</span><span class="what">built into the ArkOS kernel; the keyboard appears as <code>/dev/snd/midiC1D0</code></span></li>
+    <li><span class="stage">midi_bridge.sh</span><span class="what">bash + od read the raw MIDI bytes and forward them as UDP datagrams to 127.0.0.1:9000</span></li>
+    <li><span class="stage">MidiInput.gd</span><span class="what">non-blocking PacketPeerUDP; parses note-on/off, running status, velocity</span></li>
+    <li><span class="stage">Sampler.gd</span><span class="what">10 AudioStreamPlayer voices, nearest-sample + pitch_scale, velocity → volume</span></li>
+    <li><span class="stage">rockchiprk817</span><span class="what">the internal speaker — pinned explicitly by the launcher (see below)</span></li>
+  </ul>
+
+  <h3>Why the bridge exists</h3>
+  <p>Two verified engine limitations force the detour. The FRT runtime (the ARM build of Godot 3.5 that PortMaster ships for these handhelds) <b>compiles out the ALSA MIDI driver entirely</b> — <code>OS.get_connected_midi_inputs()</code> returns empty forever. And Godot 3 <b>refuses to open character devices</b>: its file layer stat-checks every path and rejects anything that isn't a regular file, so reading <code>/dev/snd/midiC1D0</code> directly is impossible. A 40-line bash script and one UDP socket solve both.</p>
+
+  <p>This is the moment it first worked — the diagnostic build showing the kernel had seen the keyboard all along:</p>
+  <div class="diag">[/dev/snd]<br>
+by-id by-path controlC0 controlC1 <span class="hit">midiC1D0</span> pcmC0D0c pcmC0D0p seq timer<br>
+[cards]<br>
+&nbsp;0 [rockchiprk817 ]: rockchip-rk817<br>
+&nbsp;1 [microKEY2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]: USB-Audio - microKEY2<br>
+&nbsp;&nbsp;&nbsp;<span class="hit">KORG INC. microKEY2 at usb-ff300000.usb-1, full speed</span><br>
+<br>
+NOTE_ON&nbsp;&nbsp;ch=0 pitch=48 vel=72<br>
+NOTE_ON&nbsp;&nbsp;ch=0 pitch=50 vel=74<br>
+NOTE_OFF ch=0 pitch=48</div>
+
+  <h2 id="hijack">The audio hijack, explained</h2>
+  <p>The strangest bug of the build: the keyboard worked, the app worked, and the speaker stayed silent while the volume kept "resetting to 0%."</p>
+  <p>Because USB MIDI is a subclass of USB Audio, the microKEY2 registers as a <em>sound card</em>. ArkOS ships USB-DAC auto-switching with no check for whether the new card can actually play audio: a udev rule tags any USB sound card, and a hidden root script (polling every second) rewrites the system-wide audio default to point at it. Result: the entire OS tries to play sound through a keyboard with no speakers.</p>
+  <p>Two fixes, both in the repo:</p>
+  <ul>
+    <li><b>PocketSynth.sh</b> (always active) — the launcher finds the first non-USB sound card, points SDL straight at it via <code>AUDIODEV</code>, and restores its mixer. The hijacker can rewrite configs all it wants; the synth never consults them.</li>
+    <li><b>FixKorgAudio.sh</b> (optional, run once from the Ports menu) — installs a udev rule exempting Korg devices (vendor <code>0944</code>) from the auto-switch, so games and menus also keep their sound while the keyboard is plugged in.</li>
+  </ul>
+
+  <h2>One-day build log</h2>
+  <ul class="timeline">
+    <li><b>Morning.</b> "Could we make a music device if I plug a MIDI keyboard into the R36S?" First test: keyboard undetected — and unplugging it powers the console off (battery brownout; wall charger fixes it).</li>
+    <li><b>Research.</b> Four parallel deep-dives verify the real story: the OTG port and kernel support MIDI out of the box; the Godot runtime doesn't, at all. The bridge architecture is chosen: rawmidi → UDP → GDScript.</li>
+    <li><b>Proof.</b> A diagnostic build puts <span class="mono">lsusb</span>-style evidence on the device screen (its only debug channel — no SSH, and file logs never survive). The photo above: notes streaming, velocities intact.</li>
+    <li><b>Instrument.</b> 42 samples synthesized on the Mac, the sampler engine and calm UI written, an adversarial review catching two real bugs (stuck notes on unplug; a dead panic button) before they cost an SD-card round trip.</li>
+    <li><b>Silence, then sound.</b> The USB-DAC hijack diagnosed and pinned. Launcher fix deployed. <b>IT WORKED.</b></li>
+  </ul>
+
+  <h2>Build &amp; deploy runbook</h2>
+  <ol>
+    <li>Open the project in <b>Godot 3.5.2</b> — never Godot 4, which silently converts and breaks it.</li>
+    <li><span class="mono">Project → Export → Linux/X11 → Export PCK/Zip</span> → save as <code>deploy/ports/pocketsynth/game.pck</code>.</li>
+    <li>Copy <code>deploy/ports/*</code> onto the SD card's <code>ports/</code> folder. <b>Delete the card's old <code>pocketsynth/</code> first</b> — <code>cp&nbsp;-R</code> nests into an existing directory and the device will silently boot the stale build. Then <code>sync</code> before ejecting.</li>
+  </ol>
+  <pre><code>ports/
+├── PocketSynth.sh          launcher: audio pin + bridge + FRT
+├── FixKorgAudio.sh         optional one-time system fix
+└── pocketsynth/
+    ├── game.pck            the exported Godot app (~6 MB)
+    ├── frt_3.5.2.squashfs  PortMaster Godot runtime
+    ├── midi_bridge.sh      rawmidi → UDP bridge
+    └── godot.gptk          button → key mapping</code></pre>
+
+  <h2>Troubleshooting</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td>waiting for keyboard</td><td>Keyboard on the <b>bottom (OTG)</b> port, not the DC port. Replug with the charger attached; the app re-detects within ~2 s.</td></tr>
+    <tr><td>Console powers off</td><td>USB was hot-plugged on battery. Power back on with everything already connected, or keep the charger in the DC port.</td></tr>
+    <tr><td>Notes but no sound</td><td>Press A (test note), then D-pad ▲ a few times. If still silent, re-copy <code>PocketSynth.sh</code> — the audio pin lives there.</td></tr>
+    <tr><td>Games lost sound too</td><td>The system-wide hijack (see above). Run <b>FixKorgAudio</b> once from the Ports menu.</td></tr>
+    <tr><td>Old build keeps launching</td><td>The nested-copy gotcha: check the card for <code>ports/pocketsynth/pocketsynth/</code>, delete and re-copy.</td></tr>
+  </table>
+  </div>
+
+  <div class="footer">
+    <p>PocketSynth · Godot 3.5.2 + FRT on ArkOS (R36S, RK3326) · Korg microKEY2 · Built 6 July 2026.<br>
+    Source: <a href="https://github.com/harmonicsystems/pocketsynth">github.com/harmonicsystems/pocketsynth</a> — the committed bundle includes the runtime and a working <span class="mono">game.pck</span>, so a fresh SD card can always be restored straight from git.</p>
+  </div>
+</div>
+
+</body>
+</html>

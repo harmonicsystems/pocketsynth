@@ -1,8 +1,11 @@
 # PocketSynth
 
-A pocket sampler synthesizer for the R36S handheld (Pink / RK3326 / ArkOS):
+A pocket sampler synthesizer for the R36S handheld (RK3326 / ArkOS):
 Korg microKEY2 → USB OTG → `midi_bridge.sh` (rawmidi → UDP) → Godot 3.5 sampler.
-Built as a portable music tool for speech-therapy sessions.
+Built in a day as a portable music tool for speech-therapy sessions.
+
+**📖 Full field manual (how it works, troubleshooting, the ArkOS audio-hijack
+story): https://harmonicsystems.github.io/pocketsynth/**
 
 **Godot 3.5.x ONLY — do not open in Godot 4** (it silently converts and breaks
 the project).
@@ -38,3 +41,21 @@ B = all notes off · Start = quit
    old `pocketsynth/` first — `cp -R` nests into existing dirs), then `sync`.
 3. On device: charger in the DC port (hot-plugging USB without it browns out
    the console), Korg on the OTG port, launch PocketSynth from Ports.
+
+## Credits & license
+
+MIT licensed (see `LICENSE`). Standing on the shoulders of:
+
+- [Godot Engine](https://godotengine.org) 3.5.2 (MIT)
+- [FRT](https://github.com/efornara/frt) — Emanuele Fornara's Godot platform
+  port for small ARM boards (MIT); bundled here as the PortMaster
+  `frt_3.5.2` runtime
+- [PortMaster](https://portmaster.games) — runtime packaging and the
+  launcher/gptokeyb conventions this project follows
+- [gptokeyb](https://github.com/PortsMaster/gptokeyb) — gamepad→keyboard
+  mapping on device
+
+Not affiliated with Korg; the microKEY2 is simply the class-compliant MIDI
+keyboard this was built and tested with. Any class-compliant USB MIDI
+keyboard should work — if it's not a Korg, note the udev vendor filter in
+`deploy/ports/FixKorgAudio.sh` (id `0944`) when using that optional fix.
