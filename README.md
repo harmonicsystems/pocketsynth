@@ -31,7 +31,19 @@ on the device (2026-07-06).
 ## Controls (on device, via gptokeyb)
 
 D-pad left/right = instrument · up/down = volume · A = test note ·
-B = all notes off · Start = quit
+B = all notes off · X = arpeggiator on/off · Y = cycle scale ·
+L1/R1 = key root down/up · L2/R2 = arp tempo · Select = arp pattern ·
+Start = quit
+
+## "Can't Go Wrong" mode & arpeggiator (v2)
+
+Incoming notes snap to the selected key/scale — the default is **pentatonic
+major**, where every key on the keyboard sounds right in any combination
+(the Orff-method trick). Scales: penta major/minor, major, natural minor,
+free play. The arpeggiator plays held keys as a pattern (up / down /
+up-down / random, 60–180 steps per minute) instead of sounding them
+directly — hold a quantized cluster with the pad instrument for instant
+ambient music.
 
 ## Build & deploy
 

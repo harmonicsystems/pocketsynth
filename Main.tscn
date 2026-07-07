@@ -31,6 +31,14 @@ margin_bottom = 36.0
 custom_colors/font_color = Color( 0.45, 0.38, 0.32, 1 )
 text = "Pocket Synth"
 
+[node name="Mode" type="Label" parent="."]
+margin_left = 24.0
+margin_top = 40.0
+margin_right = 380.0
+margin_bottom = 60.0
+custom_colors/font_color = Color( 0.55, 0.35, 0.26, 1 )
+text = "key C · penta major"
+
 [node name="NoteName" type="Label" parent="."]
 margin_left = 55.0
 margin_top = 25.0
@@ -69,12 +77,13 @@ text = "waiting for keyboard"
 align = 2
 
 [node name="Help" type="Label" parent="."]
-margin_left = 400.0
+margin_left = 360.0
 margin_top = 16.0
 margin_right = 624.0
-margin_bottom = 76.0
+margin_bottom = 96.0
 custom_colors/font_color = Color( 0.65, 0.58, 0.5, 1 )
 text = "arrows: sound / volume
-A: test note   B: quiet
-Start: exit"
+A: test  B: quiet  X: arp
+Y: scale  L1/R1: key
+L2/R2: tempo  Select: pattern"
 align = 2

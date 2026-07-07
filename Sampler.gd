@@ -43,13 +43,16 @@ func next_instrument(step):
 func change_volume(delta_db):
 	master_db = clamp(master_db + delta_db, -30.0, 0.0)
 
-func note_on(pitch, velocity):
+func note_on(pitch, velocity, sound_pitch = -1):
+	# `pitch` is the tracking id note_off will use (the key actually pressed);
+	# `sound_pitch` is what to sound (differs when scale-quantized or arp'd).
+	var sp = sound_pitch if sound_pitch >= 0 else pitch
 	var dict = _streams[instrument_name()]
 	if dict.empty():
 		return
 	var nearest = _sample_notes[0]
 	for m in _sample_notes:
-		if abs(m - pitch) < abs(nearest - pitch):
+		if abs(m - sp) < abs(nearest - sp):
 			nearest = m
 	if not dict.has(nearest):
 		return
@@ -61,7 +64,7 @@ func note_on(pitch, velocity):
 	var vel = clamp(velocity / 127.0, 0.0, 1.0)
 	var loudness = 0.25 + 0.75 * pow(vel, 1.5)
 	v["player"].stream = dict[nearest]
-	v["player"].pitch_scale = pow(2.0, (pitch - nearest) / 12.0)
+	v["player"].pitch_scale = pow(2.0, (sp - nearest) / 12.0)
 	v["player"].volume_db = master_db + linear2db(loudness)
 	v["player"].play()
 

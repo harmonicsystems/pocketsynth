@@ -1,10 +1,20 @@
 # gptokeyb mapping: physical pad -> keyboard keys the FRT game reads.
 # d-pad = arrows (instrument/volume), A = Z (test note), B = X (quiet/panic),
-# Start = Esc (quit).
+# X = D (arp on/off), Y = C (cycle scale), L1/R1 = A/S (key root down/up),
+# L2/R2 = Q/W (arp tempo), Select = E (arp pattern), Start = Esc (quit).
+# NB: gptokeyb calls the physical Select button "back" -- "select" is not a
+# recognized name and would be silently ignored.
 up = up
 down = down
 left = left
 right = right
 a = z
 b = x
+x = d
+y = c
+l1 = a
+r1 = s
+l2 = q
+r2 = w
+back = e
 start = esc
