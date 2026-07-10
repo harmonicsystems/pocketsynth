@@ -3,7 +3,7 @@
 [ext_resource path="res://Main.gd" type="Script" id=1]
 [ext_resource path="res://MidiInput.gd" type="Script" id=2]
 [ext_resource path="res://Sampler.gd" type="Script" id=3]
-[ext_resource path="res://Strip.gd" type="Script" id=4]
+[ext_resource path="res://Visualizer.gd" type="Script" id=4]
 
 [node name="Main" type="Node2D"]
 script = ExtResource( 1 )
@@ -19,8 +19,7 @@ script = ExtResource( 2 )
 [node name="Sampler" type="Node" parent="."]
 script = ExtResource( 3 )
 
-[node name="Strip" type="Node2D" parent="."]
-position = Vector2( 0, 330 )
+[node name="Viz" type="Node2D" parent="."]
 script = ExtResource( 4 )
 
 [node name="Title" type="Label" parent="."]

@@ -58,6 +58,7 @@ func _requantize_held():
 	# shouldn't bend under your fingers.
 	for p in held_notes:
 		held_notes[p]["q"] = quantize(p)
+		$Viz.requantize(p, held_notes[p]["q"])
 
 func quantize(pitch):
 	var scale_set = SCALES[scale_index]["set"]
@@ -76,7 +77,7 @@ func _on_note_on(pitch, velocity):
 	var q = quantize(pitch)
 	var first_of_phrase = held_notes.empty()
 	held_notes[pitch] = {"q": q, "vel": velocity}
-	$Strip.press(pitch, velocity)
+	$Viz.press(pitch, q, velocity)
 	if arp_on:
 		if first_of_phrase:
 			arp_acc = 60.0 / arp_bpm  # new phrase: first step fires immediately
@@ -86,7 +87,7 @@ func _on_note_on(pitch, velocity):
 
 func _on_note_off(pitch):
 	held_notes.erase(pitch)
-	$Strip.release(pitch)
+	$Viz.release(pitch)
 	if not arp_on:
 		$Sampler.note_off(pitch)
 
@@ -96,7 +97,7 @@ func _show_note(q):
 
 func _panic():
 	$Sampler.all_notes_off()
-	$Strip.clear_all()
+	$Viz.clear_all()
 	held_notes.clear()
 	arp_sounding = -1
 
@@ -136,6 +137,7 @@ func _arp_step():
 		$Sampler.note_off(arp_sounding)
 	arp_sounding = ARP_TRACK_BASE + e["q"]
 	$Sampler.note_on(arp_sounding, e["vel"], e["q"])
+	$Viz.arp_step(arp_last_key)
 	_show_note(e["q"])
 
 func _toggle_arp():
@@ -161,9 +163,11 @@ func _process(delta):
 		get_tree().quit()
 	if Input.is_action_just_pressed("ui_left"):
 		$Sampler.next_instrument(-1)
+		$Viz.set_mode($Sampler.instrument_index)
 		_refresh_hud()
 	if Input.is_action_just_pressed("ui_right"):
 		$Sampler.next_instrument(1)
+		$Viz.set_mode($Sampler.instrument_index)
 		_refresh_hud()
 	if Input.is_action_just_pressed("ui_up"):
 		$Sampler.change_volume(3.0)
